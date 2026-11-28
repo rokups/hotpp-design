@@ -53,6 +53,7 @@ Each C++ library has one notes file. The headers stay unchanged. A notes file se
 - functions that keep an argument
 - results and parameters that move ownership, and their delete function
 - results that point to a class object that is not on the heap
+- null-test or always-safe contracts for custom pointer and proxy `operator->` and smart-pointer `operator*` overloads
 - checked index functions for containers, results that are stable borrows, and C++ enums that are flag enums
 
 The compiler also reads Clang attributes in headers, for example `_Nonnull` and `[[clang::lifetimebound]]`. Cx declarations use the [Cx names for C++ attributes](15-attributes.md#C%2B%2B%20attributes), such as `Clang.LifetimeBound`.

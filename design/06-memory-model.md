@@ -95,5 +95,6 @@ A copy of a small value, for example a `Vector3`, is as fast as a borrow. `out` 
 - pointer fields
 - access to union fields
 - access to a class object that C++ stores by value
+- calls to C++ pointer and proxy operators without a safety contract
 - calls to functions that the notes file marks as unsafe
 
