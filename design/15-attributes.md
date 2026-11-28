@@ -5,12 +5,13 @@ An attribute has the C# syntax: `[Name]` or `[Name(arguments)]` before a declara
 | Kind | Example | Who gives the effect | When |
 | --- | --- | --- | --- |
 | Compiler attribute | `[Flags]` | The Cx compiler. It changes the language rules for the target | Compile time |
-| C++ attribute | `[cpp.nodiscard]` | Clang. The Cx compiler puts the attribute on the C++ declaration | Compile time |
+| C++ attribute | `[NoDiscard]` | Clang. The Cx compiler puts the attribute on the C++ declaration | Compile time |
 | User attribute | `[ComponentInfo(Order = 2)]` | Cx code. The attribute is data that code reads | Run time |
 
-Three rules apply to all kinds:
+Four rules apply to all kinds:
 
 - An unknown name is a compile error.
+- If a name resolves to more than one attribute, its use is a compile error. No kind takes priority, even if only one candidate applies to the declaration.
 - An argument must be a constant.
 - One pair of brackets can hold many attributes: `[A, B]` is the same as `[A]` `[B]`.
 
@@ -43,23 +44,29 @@ Team t = Team.Red | Team.Blue;           // compile error: 'Team' has no [Flags]
 
 ## C++ attributes
 
-A C++ attribute goes to C++ without a change. Its name is in the built-in namespace `cpp`. A vendor attribute keeps its C++ namespace.
+A C++ attribute uses a Cx name without a `Cpp` prefix. The name and each vendor namespace use PascalCase. Underscore-separated words become one name, for example `gnu::always_inline` becomes `Gnu.AlwaysInline`. The compiler's attribute mapping also records word boundaries in names without underscores, such as `nodiscard`, `noreturn`, and `lifetimebound`.
+
+The mapping resolves the Cx name to the C++ attribute and its original spelling; the compiler does not reconstruct the C++ name from capitalization. The arguments and the attribute's effect do not change. Cx names are case-sensitive; there is no built-in `Cpp` or `cpp` attribute namespace.
 
 ```csharp
-[cpp.nodiscard] int Count() => count;                        // C++ form: [[nodiscard]]
-[cpp.deprecated("use Count")] int Size() => count;           // C++ form: [[deprecated("use Count")]]
-[cpp.gnu.always_inline] float Half(float x) => x * 0.5;      // C++ form: [[gnu::always_inline]]
+[NoDiscard] int Count() => count;                        // C++ form: [[nodiscard]]
+[Deprecated("use Count")] int Size() => count;           // C++ form: [[deprecated("use Count")]]
+[Gnu.AlwaysInline] float Half(float x) => x * 0.5;       // C++ form: [[gnu::always_inline]]
 ```
 
-The Cx compiler puts the attribute on the C++ declaration that it emits. Clang examines the name and the arguments, and Clang gives the effect. Thus a C++ attribute needs no handling in the language, and each attribute that Clang knows is available.
+`NoReturn` maps to `[[noreturn]]`, and `Clang.LifetimeBound` maps to `[[clang::lifetimebound]]`. The mapping covers the attributes Clang knows, including vendor attributes. If distinct attributes map to the same Cx name, that name is ambiguous and its use is a compile error.
+
+A C++ attribute name can also collide with a compiler or user attribute in scope. Qualifying a user attribute with its namespace can select it. A C++ attribute has no `Cpp` qualifier to select it; remove the conflicting name from scope or rename it.
+
+The Cx compiler puts the mapped attribute on the C++ declaration that it emits. Clang examines the name and the arguments, and Clang gives the effect. A C++ attribute otherwise needs no handling in the language.
 
 Three attributes are the exception. Their effect occurs at the place of use, and the Cx compiler does the analysis there:
 
-| C++ attribute | Handling in the Cx compiler |
-| --- | --- |
-| `nodiscard` | A warning when a call ignores the result |
-| `deprecated` | A warning at each use, with the text |
-| `noreturn` | The flow analysis knows that the call does not return |
+| Cx attribute | C++ attribute | Handling in the Cx compiler |
+| --- | --- | --- |
+| `NoDiscard` | `nodiscard` | A warning when a call ignores the result |
+| `Deprecated` | `deprecated` | A warning at each use, with the text |
+| `NoReturn` | `noreturn` | The flow analysis knows that the call does not return |
 
 The handling is the same for a C++ declaration from a header that has one of these attributes.
 
