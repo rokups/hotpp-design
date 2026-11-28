@@ -19,7 +19,7 @@ Cx code uses C++ declarations directly. Clang does the name lookup, the overload
 
 ## Operators and functions
 
-- A C++ operator maps to the same C# operator. `operator[]` is an indexer. `operator()` is a call.
+- A C++ operator maps to the same C# operator where one exists. `operator[]` is an indexer. `operator()` is a call. An imported `operator->` participates in `.` lookup as described in [member access](03-access-forms.md#Arrow%20forwarding); Cx has no `->` expression.
 - C++ conversion operators and converting constructors map to C# implicit and explicit conversions.
 - A lambda converts to `std.function<...>` and to a template parameter. A lambda without captures also converts to a function pointer.
 

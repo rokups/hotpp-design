@@ -25,8 +25,25 @@ Member access has one operator: `.`. It applies to owners, `ref` borrows, pointe
 - On a nullable form (`T?` or `T*`), `.` does an implicit null check. It throws `NullReferenceException` if the value is null. `?.` gives null and does not throw.
 - `.` goes through one pointer level. For a `T**`, write `(*pp).m`.
 - `*p` gives the target as a full value, for a copy or an assignment.
-- On a C++ smart pointer, `.` looks in the pointer type first and then in the target type. `sp.reset()` is thus the member of the pointer.
-- If the pointer type and the target type have a member with the same name, the compiler gives a warning. `(*sp).name` selects the member of the target.
+
+### Arrow forwarding
+
+For an imported C++ type that keeps its type in Cx, `.` supports an overloaded `operator->`. This applies to any such type, not only registered smart pointers.
+
+1. Look up the name on the wrapper type first, including its inherited members. If the name is found, use that lookup. Access checks and overload selection happen on those members; an inaccessible member or a call with no matching overload is an error, not a reason to try the target. Thus `sp.reset()` calls the smart pointer's member, even when it is empty.
+2. If the name is not found on the wrapper, follow the C++ `operator->` chain until it gives a raw pointer. Look up the name on that pointer's target, not on intermediate proxies. An invalid or inaccessible chain, or a missing target member, is an error. The final raw pointer goes through one pointer level.
+3. Evaluate the receiver and each selected `operator->` once. Keep intermediate temporaries alive through the member access or call. Check the final raw pointer for null before accessing the target; a null pointer throws `NullReferenceException`. The check does not use the wrapper's `operator bool`. The operators run before that check and must themselves be safe to call.
+
+If the wrapper and target have a member with the same name, the wrapper wins and the compiler warns when it can resolve the target. If `operator*` exposes the desired target, `(*sp).name` selects that target's member. `operator->` need not have an `operator*`, or the two operators can expose different targets; in those cases a hidden target member can be inaccessible through this syntax.
+
+```csharp
+// sp has reset and operator*; its target has Draw.
+sp.reset();       // wrapper member, even if sp is empty
+sp.Draw();        // target member, with a null check
+(*sp).Draw();     // member of the target returned by operator*
+```
+
+A borrow from the target follows the [borrow rules](06-memory-model.md#Borrow%20rules). In particular, it cannot outlive an intermediate temporary on which its validity depends.
 
 ## Pointer and class reference forms
 

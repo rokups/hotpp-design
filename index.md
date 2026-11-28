@@ -21,6 +21,7 @@ mindmap-plugin: basic
 - [Access forms](design/03-access-forms.md)
   - [Readonly access](design/03-access-forms.md#Readonly%20access)
   - [Member access](design/03-access-forms.md#Member%20access)
+    - [Arrow forwarding](design/03-access-forms.md#Arrow%20forwarding)
   - [Pointer and class reference forms](design/03-access-forms.md#Pointer%20and%20class%20reference%20forms)
 - [Memory model](design/06-memory-model.md)
   - [Owner rules](design/06-memory-model.md#Owner%20rules)

@@ -32,7 +32,7 @@ One test thus decides the kind for each C++ ownership scheme: can Cx find the co
 
 ## Smart pointer owners
 
-An owner that keeps its C++ type is a struct value. A copy of it shares the target, as in C++. You access the members of the target with `.`, and this access does a null check at run time.
+An owner that keeps its C++ type is a struct value. A copy of it shares the target, as in C++. You access the members of the target with `.`, and this access does a null check at run time. The [member access rules](03-access-forms.md#Arrow%20forwarding) look for a member on the pointer type first.
 
 An array smart pointer owns many elements. If the pointer type holds a length, a note names it, and index access has a check. If it holds no length, index access needs `unsafe`.
 
